@@ -1,24 +1,26 @@
 -- 1
 SELECT
 *
-FROM employees;
+FROM titles;
 
 -- 2
 SELECT
 	emp_id
 FROM salaries
 WHERE
-	salary <= 60000000;
+    end_at IS null
+   AND 
+	 salary <= 60000000;
 
 
--- 3
+-- 3 
 
 SELECT
-	emp_id
-FROM salaries
-WHERE
-	salary BETWEEN 60000000 AND 70000000 
-GROUP BY emp_id;	
+	emp_id, salary
+FROM  salaries sal
+WHERE 
+ sal.salary BETWEEN 60000000 AND 70000000
+ AND end_at IS null;	
 
 
 -- 4
@@ -31,11 +33,11 @@ WHERE
 
 -- 5
 SELECT
-employees.emp_id
-,employees.title_code
-FROM title_emps
+	title
+	,title_code
+FROM titles
 WHERE
-`name` LIKE '%사%'
+	title LIKE '%사%'
 ;
 
 -- 6
@@ -47,47 +49,45 @@ ORDER BY `name` ASC
 
 -- 7
 SELECT
-emp_id
-,AVG(salary)
+emp_id,
+AVG(salary) AS avg_sal
 FROM salaries
+GROUP BY emp_id
 ;
 
 
 -- 8
 
-
+SELECT
+   emp_id,AVG(salary) avg_sal
+FROM salaries
+GROUP BY emp_id
+  HAVING avg_sal BETWEEN 30000000 AND 50000000;
 
 -- 9
 
-
 SELECT
- employees.emp_id
- ,employees.`name`
- ,employees.gender
-FROM employees
-WHERE
-   salaries.salary IN (
-	SELECT
-	 salaries.salary 
-	FROM salaries
-	WHERE 
-	
-		
-	)
-
+ 	emp.emp_id 
+ 	,emp.`name`
+ 	,emp.gender
+ FROM employees emp
+ WHERE
+   emp.emp_id IN
+		(SELECT sal.emp_id
+  			FROM salaries sal
+  			GROUP BY sal.emp_id
+			HAVING ave(sal.salary) >=70000000)
+			AND ;
 
 
 
 -- 10
-SELECT
-	employees.emp_id
-	,employees.`name`
-FROM employees
-WHERE
-	employees.emp_id IN (
-	SELECT
-		title_emps.emp_id
-	FROM title_emps
-	WHERE
-	title_emps.title_code='t005'
-	);
+SELECT emp.emp_id, emp.`name`
+FROM employees emp
+WHERE 
+	emp.emp_id IN(
+		SELECT tit.emp_id
+		FROM title_emps tit
+  		WHERE tit.title_code ='t005')
+		;
+
